@@ -34,6 +34,49 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
+export interface UserClaims {
+  facility_id: string;
+  facility_type: string;
+  role: string;
+  permissions: string[];
+}
+
+const DEFAULT_CLAIMS: UserClaims = {
+  facility_id: 'fac-dev-001',
+  facility_type: 'hospital',
+  role: 'nurse',
+  permissions: ['read', 'write'],
+};
+
+/**
+ * Set custom claims on a Firebase user. Used after first sign-in to
+ * establish tenant/role information that the auth middleware reads.
+ */
+export async function setUserClaims(uid: string, claims: UserClaims): Promise<void> {
+  if (!firebaseApp) {
+    throw new Error('Firebase not initialized');
+  }
+  await firebaseApp.auth().setCustomUserClaims(uid, claims);
+}
+
+/**
+ * Ensure a user has default claims. If the user already has a role claim,
+ * does nothing. Returns true if claims were set, false if they already existed.
+ */
+export async function ensureDefaultClaims(uid: string, _email?: string): Promise<boolean> {
+  if (!firebaseApp) return false;
+
+  const user = await firebaseApp.auth().getUser(uid);
+  const existing = user.customClaims as UserClaims | undefined;
+
+  if (existing && existing.role) {
+    return false;
+  }
+
+  await firebaseApp.auth().setCustomUserClaims(uid, DEFAULT_CLAIMS);
+  return true;
+}
+
 export async function authMiddleware(
   req: AuthenticatedRequest,
   res: Response,

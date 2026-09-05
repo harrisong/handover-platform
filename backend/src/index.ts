@@ -8,6 +8,7 @@ import { initializeDb } from './db/index.js';
 import facilityRoutes from './routes/facility.js';
 import templateRoutes from './routes/template.js';
 import handoverRoutes from './routes/handover.js';
+import authRoutes from './routes/auth.js';
 import drugInteractionRoutes from './routes/drug-interaction.js';
 
 dotenv.config();
@@ -64,6 +65,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/facilities', facilityRoutes);
 app.use('/api/templates', templateRoutes);
 app.use('/api/handovers', handoverRoutes);
+app.use('/api/auth', authRoutes);
 app.use('/api/drug-interactions', drugInteractionRoutes);
 
 // --- Root ---

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { FormTemplateSchema } from '../types/form';
+import { useAuth } from '../services/firebase';
 
 interface Props {
   template: FormTemplateSchema;
@@ -18,6 +19,7 @@ function getSupportedMimeType(): string {
 }
 
 export default function VoiceRecorder({ template, onTranscriptionComplete }: Props) {
+  const { getIdToken } = useAuth();
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,9 +96,13 @@ export default function VoiceRecorder({ template, onTranscriptionComplete }: Pro
       const arrayBuffer = await audioBlob.arrayBuffer();
       const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
 
+      const token = await getIdToken();
       const response = await fetch('/api/handovers/transcribe', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           templateId: template.id,
           audioBase64: base64,

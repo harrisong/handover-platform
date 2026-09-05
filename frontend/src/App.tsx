@@ -19,9 +19,9 @@ function RequireAdmin({ children }: { children: JSX.Element }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="py-10 text-center">Loading…</div>;
   if (!user) return <Navigate to="/login" replace />;
-  // In dev mode, allow admin access
-  if (user.uid.startsWith('dev-')) return children;
-  if (!user.uid) return <Navigate to="/login" replace />;
+  if (user.role !== 'admin') {
+    return <Navigate to="/login" replace />;
+  }
   return children;
 }
 

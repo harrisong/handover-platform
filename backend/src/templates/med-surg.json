@@ -17,8 +17,6 @@
       "title": "Patient Identification",
       "icon": "👤",
       "fields": [
-        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Jane Doe" },
-        { "id": "mrn", "label": "Medical Record #", "type": "text", "required": true, "placeholder": "e.g. MRN123456" },
         { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
         { "id": "room-bed", "label": "Room / Bed", "type": "text", "placeholder": "e.g. 304B" },
         { "id": "admit-date", "label": "Admit Date", "type": "date" },
