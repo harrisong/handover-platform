@@ -122,16 +122,55 @@ export default function NewHandover() {
     }
   }
 
+  function extractMedications(): string[] {
+    if (!template) return [];
+    const medFieldIds = new Set([
+      'scheduled-meds',
+      'prn-meds',
+      'new-orders',
+      'ed-meds',
+      'ltc-meds',
+      'vaso-drips',
+      'icu-infusion',
+    ]);
+    const fieldIds = new Set<string>();
+    for (const section of template.sections) {
+      for (const field of section.fields) {
+        if (medFieldIds.has(field.id)) fieldIds.add(field.id);
+      }
+    }
+    const raw: string[] = [];
+    for (const [key, value] of Object.entries(values)) {
+      if (!fieldIds.has(key)) continue;
+      if (typeof value !== 'string') continue;
+      raw.push(...value.split(/[\n,;]+/));
+    }
+    return raw
+      .map(s => s.replace(/\([^)]*\)/g, ' ').replace(/\b\d+(\.\d+)?\s*(mg|mcg|g|ml|units?|iu|meq|tab|cap|tabs|caps|puff|puffs|spray|sprays|drop|drops|patch|patches|inj|puff)\b\.?/gi, ' '))
+      .map(s => s.replace(/\b\d+(\.\d+)?\b/g, ' '))
+      .map(s => s.replace(/\b(po|iv|im|sc|sl|pr|ng|og|neb|inh|topical|q\d+h|qid|bid|tid|hs|prn|ac|pc|am|pm|daily|od|os|ou|left|right|bilateral|with|at|given|held|refused|missed|late|due|not|administered|admin|hr|min|sec|mcg\/kg\/min)\b/gi, ' '))
+      .map(s => s.replace(/[^\w\s\-\/]/g, ' '))
+      .map(s => s.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+  }
+
   async function handleCheckInteractions() {
     setCheckingInteractions(true);
     setError(null);
     setInteractionWarnings([]);
 
+    const drugs = Array.from(new Set(extractMedications()));
+    if (drugs.length < 2) {
+      setError('Add at least two medications (in the form) before checking interactions.');
+      setCheckingInteractions(false);
+      return;
+    }
+
     try {
       const res = await fetch('/api/drug-interactions/check', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ drugs: Object.values(values).filter(v => typeof v === 'string' && v) }),
+        body: JSON.stringify({ drugs }),
       });
 
       if (!res.ok) {
