@@ -1,0 +1,108 @@
+{
+  "id": "med-surg",
+  "name": "Medical-Surgical Shift Report",
+  "description": "For stable or moderately ill patients with multiple comorbidities. Balanced between general history and task execution.",
+  "facilityType": "hospital",
+  "version": "1.0.0",
+  "fhir": {
+    "compositionType": "114255004",
+    "compositionTypeName": "Shift report panel",
+    "categories": [
+      "http://hl7.org/fhir/composition-category"
+    ]
+  },
+  "sections": [
+    {
+      "id": "patient-info",
+      "title": "Patient Identification",
+      "icon": "👤",
+      "fields": [
+        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Jane Doe" },
+        { "id": "mrn", "label": "Medical Record #", "type": "text", "required": true, "placeholder": "e.g. MRN123456" },
+        { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
+        { "id": "room-bed", "label": "Room / Bed", "type": "text", "placeholder": "e.g. 304B" },
+        { "id": "admit-date", "label": "Admit Date", "type": "date" },
+        { "id": "admitting-diagnosis", "label": "Admitting Diagnosis", "type": "textarea", "rows": 2, "placeholder": "Primary diagnosis at admission", "required": true },
+        { "id": "attending", "label": "Attending Physician", "type": "text" },
+        { "id": "diet", "label": "Diet Orders", "type": "select", "options": [{ "label": "Regular", "value": "regular" }, { "label": "Soft", "value": "soft" }, { "label": "Clear Liquids", "value": "clear" }, { "label": "NPO", "value": "npo" }, { "label": "Diabetic", "value": "diabetic" }, { "label": "Other", "value": "other" }] }
+      ]
+    },
+    {
+      "id": "vitals",
+      "title": "Vital Signs (Last Taken)",
+      "icon": "🩺",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "vitals-time", "label": "Time Recorded", "type": "time" },
+        { "id": "bp", "label": "Blood Pressure (mmHg)", "type": "text", "placeholder": "e.g. 130/82" },
+        { "id": "hr", "label": "Heart Rate (bpm)", "type": "number", "min": 0, "max": 300 },
+        { "id": "rr", "label": "Respiratory Rate (rpm)", "type": "number", "min": 0, "max": 60 },
+        { "id": "temp", "label": "Temperature (°F)", "type": "number", "min": 80, "max": 110 },
+        { "id": "o2-sat", "label": "O2 Saturation (%)", "type": "number", "min": 0, "max": 100 },
+        { "id": "o2-device", "label": "Oxygen Device", "type": "text", "placeholder": "e.g. 2L NC" }
+      ]
+    },
+    {
+      "id": "head-to-toe",
+      "title": "Head-to-Toe Assessment",
+      "icon": "📋",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "neuro", "label": "Neurological", "type": "textarea", "rows": 2, "placeholder": "GCS, motor/sensory deficits, pain" },
+        { "id": "cardiac", "label": "Cardiac", "type": "textarea", "rows": 2, "placeholder": "Rhythm, chest pain, edema" },
+        { "id": "respiratory", "label": "Respiratory", "type": "textarea", "rows": 2, "placeholder": "Lung sounds, effort, dyspnea" },
+        { "id": "gi", "label": "GI / Abdomen", "type": "textarea", "rows": 2, "placeholder": "Bowle sounds, distension, pain" },
+        { "id": "gu", "label": "Genitourinary", "type": "textarea", "rows": 2, "placeholder": "Urine output, catheter, dysuria" },
+        { "id": "iv-access", "label": "IV / Access Sites", "type": "textarea", "rows": 2, "placeholder": "IV sites, patency, infiltration" },
+        { "id": "skin", "label": "Skin / Integrity", "type": "textarea", "rows": 2, "placeholder": "Braden score, wounds, rashes" },
+        { "id": "drainage", "label": "Drainage / Lines", "type": "textarea", "rows": 2, "placeholder": "Drains, NG, Foley, output" }
+      ]
+    },
+    {
+      "id": "labs-diagnostics",
+      "title": "Labs & Pending Diagnostics",
+      "icon": "🔬",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "critical-labs", "label": "Critical Lab Values (Last 24h)", "type": "textarea", "rows": 3, "placeholder": "CBC, BMP, LFT, coags with values & times" },
+        { "id": "pending-xray", "label": "Pending X-rays", "type": "textarea", "rows": 2, "placeholder": "Chest X-ray, other imaging ordered" },
+        { "id": "pending-ultrasound", "label": "Pending Ultrasounds", "type": "textarea", "rows": 2, "placeholder": "DVT, abdominal, other ultrasounds" },
+        { "id": "pending-labs", "label": "Pending Labs", "type": "textarea", "rows": 2, "placeholder": "Blood cultures, special labs" }
+      ]
+    },
+    {
+      "id": "medications",
+      "title": "Medications",
+      "icon": "💊",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "scheduled-meds", "label": "Scheduled Medications", "type": "textarea", "rows": 4, "placeholder": "List all scheduled meds with doses and times — include any held, missed, or given late", "required": true },
+        { "id": "prn-meds", "label": "PRN / As-Needed Medications", "type": "textarea", "rows": 4, "placeholder": "PRN meds given with dose/time, or those due but not given" },
+        { "id": "new-orders", "label": "New Medication Orders", "type": "textarea", "rows": 3, "placeholder": "Any new meds ordered this shift" }
+      ]
+    },
+    {
+      "id": "tasks-plan",
+      "title": "Tasks & Discharge Plan",
+      "icon": "📝",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "discharge-plan", "label": "Discharge Plan / Barriers", "type": "textarea", "rows": 4, "placeholder": "Expected discharge date, barriers to discharge, consults pending" },
+        { "id": "tasks-today", "label": "Tasks for Next Shift", "type": "textarea", "rows": 4, "placeholder": "Follow-up labs, imaging, consults, procedures, teaching" }
+      ]
+    },
+    {
+      "id": "narrative",
+      "title": "Narrative Summary",
+      "icon": "📄",
+      "fields": [
+        { "id": "summary", "label": "Overall Patient Summary", "type": "textarea", "rows": 6, "required": true, "placeholder": "Concise summary of the patient's condition, key changes, and priorities for the oncoming nurse." }
+      ]
+    }
+  ]
+}

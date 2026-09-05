@@ -1,0 +1,37 @@
+{
+  "name": "nurse-handover-backend",
+  "version": "1.0.0",
+  "description": "Backend API for Nurse Handover Platform",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "check-interactions": "tsx src/scripts/check-interactions.ts"
+  },
+  "dependencies": {
+    "@google-cloud/dlp": "^7.0.0",
+    "@google-cloud/storage": "^8.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.4.0",
+    "firebase-admin": "^13.1.0",
+    "google-auth-library": "^11.0.0",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.7.4",
+    "@typescript-eslint/eslint-plugin": "^8.10.0",
+    "@typescript-eslint/parser": "^8.10.0",
+    "eslint": "^9.10.1",
+    "eslint-config-prettier": "^9.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.2"
+  }
+}

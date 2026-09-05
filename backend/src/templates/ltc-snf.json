@@ -1,0 +1,104 @@
+{
+  "id": "ltc-snf",
+  "name": "Long-Term Care / Skilled Nursing Shift Report",
+  "description": "For chronic disease management, functional baselines, and quality of life. Shift-wide overview focusing on ADLs and behavioral/baseline changes.",
+  "facilityType": "nursing_home",
+  "version": "1.0.0",
+  "fhir": {
+    "compositionType": "114255004",
+    "compositionTypeName": "Nursing home / SNF shift report"
+  },
+  "sections": [
+    {
+      "id": "resident-info",
+      "title": "Resident Identification",
+      "icon": "👤",
+      "fields": [
+        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Robert Chen" },
+        { "id": "mrn", "label": "Resident ID / MRN", "type": "text", "required": true, "placeholder": "e.g. SNF00123" },
+        { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
+        { "id": "room", "label": "Room #", "type": "text", "placeholder": "e.g. A-14" },
+        { "id": "primary-cond", "label": "Primary Conditions", "type": "textarea", "rows": 2, "placeholder": "Dementia, CHF, DM, COPD, Parkinson's, etc." },
+        { "id": "code-status", "label": "Code Status", "type": "select", "options": [{ "label": "Full Code", "value": "full" }, { "label": "DNR/DNI", "value": "dnr" }, { "label": "Comfort Care Only", "value": "comfort" }, { "label": "No Code", "value": "nocode" }] }
+      ]
+    },
+    {
+      "id": "adl",
+      "title": "Activities of Daily Living (ADLs)",
+      "icon": "🏃",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "adl-morning", "label": "Morning Care (0600-1400)", "type": "textarea", "rows": 3, "placeholder": "Bathing, dressing, grooming, toileting, feeding, ambulation — note assistance level & any refusals" },
+        { "id": "adl-evening", "label": "Evening Care (1400-2200)", "type": "textarea", "rows": 3, "placeholder": "Same ADL breakdown for evening shift" },
+        { "id": "mobility", "label": "Mobility Pattern", "type": "textarea", "rows": 2, "placeholder": "Walking, wheelchair use, transfers, fall risk" }
+      ]
+    },
+    {
+      "id": "vitals-behavior",
+      "title": "Vital Signs & Behavior",
+      "icon": "🩺",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "vitals-changes", "label": "Vital Signs & Notable Changes", "type": "textarea", "rows": 3, "placeholder": "BP, HR, RR, Temp, SpO2 — highlight trends or abnormal values" },
+        { "id": "behavioral", "label": "Behavioral Changes", "type": "textarea", "rows": 3, "placeholder": "Confusion, agitation, aggression, wandering, sleep pattern changes, withdrawal" },
+        { "id": "pain", "label": "Pain Assessment", "type": "textarea", "rows": 2, "placeholder": "Pain scale, location, interventions, response to meds (especially PRN)" }
+      ]
+    },
+    {
+      "id": "skin",
+      "title": "Skin Integrity & Wounds",
+      "icon": "🤕",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "braden", "label": "Braden Score", "type": "number", "min": 6, "max": 23 },
+        { "id": "skin-integrity", "label": "Skin Assessment", "type": "textarea", "rows": 3, "placeholder": "Pressure injuries (location, stage, measurements), new rashes, moisture-associated skin damage" },
+        { "id": "wound-progress", "label": "Wound Progression", "type": "textarea", "rows": 3, "placeholder": "Wound measurements, appearance, drainage, dressing changes, off-loading measures" }
+      ]
+    },
+    {
+      "id": "nutrition",
+      "title": "Nutrition & Hydration",
+      "icon": "🍽️",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "intake", "label": "Fluid Intake (Last Shift)", "type": "textarea", "rows": 2, "placeholder": "PO intake mL, IV fluids, tube feeds — total and breakdown" },
+        { "id": "output", "label": "Fluid Output (Last Shift)", "type": "textarea", "rows": 2, "placeholder": "Urine, stool, emesis — note color, consistency" },
+        { "id": "nutrition", "label": "Nutrition / Meals", "type": "textarea", "rows": 3, "placeholder": "Meal % consumed, special diets, supplements, swallowing precautions, weight changes" }
+      ]
+    },
+    {
+      "id": "therapy",
+      "title": "Therapy & Activities",
+      "icon": "🏋️",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "therapy-participation", "label": "Therapy Participation", "type": "textarea", "rows": 3, "placeholder": "PT/OT/ST sessions attended, tolerance, progress, refusals" },
+        { "id": "activities", "label": "Recreation / Social Activities", "type": "textarea", "rows": 2, "placeholder": "Group activities attended, social engagement, sleep hygiene" }
+      ]
+    },
+    {
+      "id": "meds-communication",
+      "title": "Medications & Communications",
+      "icon": "💊",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "ltc-meds", "label": "Medications (Given / Held / PRN)", "type": "textarea", "rows": 4, "placeholder": "Scheduled meds given on time, any held/refused with reason, PRN meds administered with dose/time/response" },
+        { "id": "family-comm", "label": "Family / Caregiver Communications", "type": "textarea", "rows": 3, "placeholder": "Calls returned, concerns raised, visit notes, family requests, next-of-kin contact" }
+      ]
+    },
+    {
+      "id": "narrative",
+      "title": "LTC Narrative Summary",
+      "icon": "📄",
+      "fields": [
+        { "id": "ltc-summary", "label": "Today's Summary & Overnight Priorities", "type": "textarea", "rows": 6, "required": true, "placeholder": "Key changes from baseline, immediate concerns, and priorities for the next shift including any behavior, skin, or medical issues." }
+      ]
+    }
+  ]
+}

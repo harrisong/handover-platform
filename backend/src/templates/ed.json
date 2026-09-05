@@ -1,0 +1,87 @@
+{
+  "id": "ed",
+  "name": "Emergency Department Handover Report",
+  "description": "For rapid assessment, acute diagnosis, stabilization, and disposition. Brief, fast-paced, and concise.",
+  "facilityType": "hospital_ed",
+  "version": "1.0.0",
+  "fhir": {
+    "compositionType": "114255004",
+    "compositionTypeName": "Emergency department report panel"
+  },
+  "sections": [
+    {
+      "id": "patient-info",
+      "title": "Patient Identification & Chief Complaint",
+      "icon": "👤",
+      "fields": [
+        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Maria Garcia" },
+        { "id": "mrn", "label": "Medical Record #", "type": "text", "placeholder": "e.g. ED987654" },
+        { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
+        { "id": "age", "label": "Age", "type": "text", "placeholder": "e.g. 65M" },
+        { "id": "chief-complaint", "label": "Chief Complaint", "type": "textarea", "rows": 2, "required": true, "placeholder": "Patient's presenting complaint in their own words, with onset time" },
+        { "id": "arrival-mode", "label": "Arrival Mode", "type": "select", "options": [{ "label": "Walk-in", "value": "walkin" }, { "label": "EMS", "value": "ems" }, { "label": "Police", "value": "police" }, { "label": "Ambulatory Care Referral", "value": "referral" }, { "label": "Transfer from another facility", "value": "transfer" }] },
+        { "id": "arrival-time", "label": "Arrival Time (Door)", "type": "time" },
+        { "id": "triager-nurse", "label": "Triage Nurse / Level", "type": "text", "placeholder": "e.g. Level 2 / ESI-2" },
+        { "id": "registration-status", "label": "Registration Status", "type": "radio", "options": [{ "label": "Registered", "value": "registered" }, { "label": "Not Registered", "value": "unregistered" }, { "label": "Left Without Being Seen", "value": "lwobs" }] }
+      ]
+    },
+    {
+      "id": "rapid-assessment",
+      "title": "Rapid Assessment / Primary Survey",
+      "icon": "⚡",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "vitals-initial", "label": "Initial VS (Time / BP / HR / RR / O2 / SpO2)", "type": "textarea", "rows": 2, "placeholder": "e.g. 14:30 / 95/60 / 110 / 22 / 14 / 92% RA" },
+        { "id": "critical-findings", "label": "Critical / Pertinent Positive Findings", "type": "textarea", "rows": 4, "placeholder": "Airway, breathing, circulation, disability (neuro), exposure/exam — highlight life-threatening findings" },
+        { "id": "pain-scale", "label": "Pain Score (0-10)", "type": "number", "min": 0, "max": 10 },
+        { "id": "interventions-ongoing", "label": "Interventions Started", "type": "textarea", "rows": 3, "placeholder": "IV access, O2, monitors, medications, fluids, procedures" }
+      ]
+    },
+    {
+      "id": "labs-imaging",
+      "title": "Recent Critical Labs & Imaging",
+      "icon": "🔬",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "critical-labs", "label": "Critical Lab Results (with values & time)", "type": "textarea", "rows": 4, "placeholder": "Troponin, CK-MB, BNP, lactate, CBC, BMP, coags, lipase — flag critical values" },
+        { "id": "imaging-findings", "label": "Imaging Findings (with time)", "type": "textarea", "rows": 3, "placeholder": "CXR, CT, X-ray, ultrasound — key positive/negative findings" }
+      ]
+    },
+    {
+      "id": "diagnosis-treatment",
+      "title": "Diagnosis & Treatment",
+      "icon": "💊",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "working-diagnosis", "label": "Working / Provisional Diagnosis", "type": "textarea", "rows": 3, "placeholder": "Most likely diagnosis, differential, rule-outs" },
+        { "id": "ed-meds", "label": "ED Medications Given", "type": "textarea", "rows": 3, "placeholder": "Medication, dose, time, route, response" },
+        { "id": "ed-procedures", "label": "Procedures / Consults", "type": "textarea", "rows": 3, "placeholder": "Intubation, central line, laceration repair, consults called/placed" },
+        { "id": "iv-access", "label": "IV Access & Fluids", "type": "textarea", "rows": 2, "placeholder": "IV sites, fluids given, boluses administered" }
+      ]
+    },
+    {
+      "id": "disposition",
+      "title": "Disposition & Pending Items",
+      "icon": "🏥",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "disposition-plan", "label": "Planned Disposition", "type": "radio", "required": true, "options": [{ "label": "Admit (Floor)", "value": "admit-floor" }, { "label": "Admit (ICU)", "value": "admit-icu" }, { "label": "Discharge", "value": "discharge" }, { "label": "Transfer to another facility", "value": "transfer" }, { "label": "Left without being seen", "value": "lwobs" }, { "label": "AMA (Against Medical Advice)", "value": "ama" }] },
+        { "id": "pending-results", "label": "Pending Tests / Results", "type": "textarea", "rows": 2, "placeholder": "Labs, imaging, or consults still pending that may affect disposition" },
+        { "id": "pending-consults", "label": "Pending Consults", "type": "textarea", "rows": 2, "placeholder": "Specialty consults ordered but not yet seen" },
+        { "id": "discharge-instructions", "label": "If Discharging — Instructions / Follow-up", "type": "textarea", "rows": 3, "placeholder": "Discharge meds, follow-up appointments, patient education provided" }
+      ]
+    },
+    {
+      "id": "narrative",
+      "title": "ED Narrative Summary",
+      "icon": "📄",
+      "fields": [
+        { "id": "ed-summary", "label": "Summary for Receiving Nurse", "type": "textarea", "rows": 5, "required": true, "placeholder": "Concise hand-off: chief concern, vitals trend, critical findings, interventions done, disposition plan, and what the next nurse needs to know." }
+      ]
+    }
+  ]
+}

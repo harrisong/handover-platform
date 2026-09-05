@@ -1,0 +1,117 @@
+{
+  "id": "icu",
+  "name": "Intensive Care Unit Shift Report",
+  "description": "For critically ill, highly unstable patients requiring continuous life support and frequent titration. Highly granular, system-by-system breakdown.",
+  "facilityType": "hospital_icu",
+  "version": "1.0.0",
+  "fhir": {
+    "compositionType": "114255004",
+    "compositionTypeName": "ICU shift report panel"
+  },
+  "sections": [
+    {
+      "id": "patient-info",
+      "title": "Patient Overview",
+      "icon": "👤",
+      "fields": [
+        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. John Smith" },
+        { "id": "mrn", "label": "Medical Record #", "type": "text", "required": true, "placeholder": "e.g. ICU123456" },
+        { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
+        { "id": "room-bed", "label": "ICU Room / Bed", "type": "text", "placeholder": "e.g. ICU 3" },
+        { "id": "admit-date", "label": "Admit Date", "type": "date" },
+        { "id": "diagnosis", "label": "Primary Diagnosis / Reason for ICU", "type": "textarea", "rows": 2, "required": true },
+        { "id": "sofa-score", "label": "SOFA Score (Current / Baseline)", "type": "text", "placeholder": "e.g. 8 / 4" },
+        { "id": "do-not-resuscitate", "label": "Code Status", "type": "radio", "options": [{ "label": "Full Code", "value": "full" }, { "label": "DNR/DNI", "value": "dnr" }, { "label": "ROSC", "value": "rosc" }, { "label": "Comfort Care Only", "value": "comfort" }] }
+      ]
+    },
+    {
+      "id": "ventilator",
+      "title": "Ventilator / Respiratory Support",
+      "icon": "🌬️",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "vent-type", "label": "Ventilator Mode", "type": "select", "options": [{ "label": "IMV", "value": "imv" }, { "label": "SIMV", "value": "simv" }, { "label": "AC/VC", "value": "acvc" }, { "label": "PC/VC", "value": "pcvc" }, { "label": "CPAP/BiPAP", "value": "cpap" }, { "label": "HFNC", "value": "hfnc" }, { "label": "NIV", "value": "niv" }, { "label": "None / Spontantaneous", "value": "none" }] },
+        { "id": "vent-settings", "label": "Vent Settings (Detailed)", "type": "textarea", "rows": 4, "placeholder": "TV (mL), RR, PIP/Plat, PEEP, FiO2, PS, IE ratio, trigger sensitivity, flow" },
+        { "id": "vent-trend-24h", "label": "Vent Trends (Past 24h)", "type": "textarea", "rows": 3, "placeholder": "Any changes in vent settings, weaning attempts, alarms" },
+        { "id": "art-line", "label": "ABG (Latest)", "type": "textarea", "rows": 2, "placeholder": "pH, PaCO2, PaO2, HCO3, lactate, SaO2, FiO2" },
+        { "id": "cannula", "label": "Tracheostomy", "type": "textarea", "rows": 2, "placeholder": "Trach type, cuff pressure, ties, recent changes" }
+      ]
+    },
+    {
+      "id": "hemodynamics",
+      "title": "Hemodynamics / Vasoactive Support",
+      "icon": "💓",
+      "collapsible": true,
+      "defaultOpen": true,
+      "fields": [
+        { "id": "vaso-drips", "label": "Vasoactive Drips (Rate + Dose)", "type": "textarea", "rows": 5, "placeholder": "Norepinephrine, Epinephrine, Vasopressin, Dopamine, etc. — include current rate (mcg/kg/min) and any titration in last hour" },
+        { "id": "hemodynamic-goals", "label": "Hemodynamic Goals", "type": "textarea", "rows": 3, "placeholder": "Target MAP, SVR, CO/CI, ScvO2, lactate clearance" },
+        { "id": "past-hour-params", "label": "Past Hour Parameters", "type": "textarea", "rows": 4, "placeholder": "MAP (current/previous), HR, CVP, urine output (mL/hr), skin perfusion, mental status" },
+        { "id": "cvp", "label": "CVP (mmHg)", "type": "number", "step": 0.1 },
+        { "id": "map", "label": "MAP (mmHg)", "type": "number", "step": 0.1 }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Invasive Lines & Access",
+      "icon": "🩸",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "art-line-details", "label": "Arterial Line", "type": "textarea", "rows": 2, "placeholder": "Location (e.g. radial/L common), site condition, last ABG, Tonometry" },
+        { "id": "cvc-details", "label": "Central Venous Catheter", "type": "textarea", "rows": 2, "placeholder": "Location (IJ/ Subclavian/ Femoral), side, dressing date, patency" },
+        { "id": "piv-details", "label": "Peripheral IVs", "type": "textarea", "rows": 2, "placeholder": "Gauge, location, site condition, last flush" },
+        { "id": "dialysis-line", "label": "Dialysis Access", "type": "textarea", "rows": 2, "placeholder": "CVC for CRRT, AV fistula, graft, dialysis prescription" }
+      ]
+    },
+    {
+      "id": "neuro",
+      "title": "Neurological / Sedation",
+      "icon": "🧠",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "gcs", "label": "GCS (Eye/Motor/Verbal)", "type": "text", "placeholder": "e.g. 15/15/6T" },
+        { "id": "neuro-checks", "label": "Neurological Checks", "type": "textarea", "rows": 3, "placeholder": "Pupillary response, motor deficits,ICP measures, seizures" },
+        { "id": "sedation", "label": "Sedation / Analgesia", "type": "textarea", "rows": 3, "placeholder": "RASS score, sedation protocol, analgesics (fentanyl, propofol, etc.), paralytics (cisatracurium, vecuronium)" }
+      ]
+    },
+    {
+      "id": "icu-vitals",
+      "title": "Continuous Monitoring",
+      "icon": "📊",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "icu-vitals-time", "label": "Last Vitals Time", "type": "time" },
+        { "id": "icu-bp", "label": "BP (mmHg) — Arterial Line", "type": "text", "placeholder": "e.g. 110/55" },
+        { "id": "icu-hr", "label": "HR (bpm)", "type": "number", "min": 0, "max": 300 },
+        { "id": "icu-rr", "label": "RR (rpm)", "type": "number", "min": 0, "max": 60 },
+        { "id": "icu-temp", "label": "Temp (°F)", "type": "number", "min": 80, "max": 110 },
+        { "id": "icu-o2sat", "label": "SpO2 (%)", "type": "number", "min": 0, "max": 100 },
+        { "id": "icu-ekgs", "label": "EKG Rhythm", "type": "select", "options": [{ "label": "NSR", "value": "nsr" }, { "label": "AFib", "value": "afib" }, { "label": "VT/VF", "value": "vt" }, { "label": "SVT", "value": "svt" }, { "label": "Paced", "value": "paced" }, { "label": "Other", "value": "other" }] }
+      ]
+    },
+    {
+      "id": "labs-diagnostics",
+      "title": "Labs & Diagnostics (Past 24h)",
+      "icon": "🔬",
+      "collapsible": true,
+      "defaultOpen": false,
+      "fields": [
+        { "id": "icu-critical-labs", "label": "Critical Labs (with values & trend arrows)", "type": "textarea", "rows": 4, "placeholder": "Lactate, ABG, CBC, BMP, LFT, coags, Trop, BNP" },
+        { "id": "icu-imaging", "label": "Imaging", "type": "textarea", "rows": 3, "placeholder": "CXR, CT head/chest, echo, any pending" },
+        { "id": "icu-infusion", "label": "Infusion Log", "type": "textarea", "rows": 3, "placeholder": "All continuous infusions with rates and remaining volume" }
+      ]
+    },
+    {
+      "id": "narrative",
+      "title": "ICU Narrative Summary",
+      "icon": "📄",
+      "fields": [
+        { "id": "icu-summary", "label": "Overall Summary & Priorities", "type": "textarea", "rows": 6, "required": true, "placeholder": "Summarize the patient's trajectory, key concerns, and priorities for the next shift." }
+      ]
+    }
+  ]
+}

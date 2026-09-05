@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar for WebKit */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Smooth transitions */
+.transition-smooth {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Ensure minimum tap targets on mobile */
+@media (max-width: 639px) {
+  button,
+  a,
+  select,
+  [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Improve form field readability on mobile */
+@media (max-width: 639px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* prevents iOS zoom on focus */
+  }
+
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Safe area insets for mobile notches */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Mobile-friendly body scrolling */
+body {
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+/* Hide scrollbar on mobile for scroll containers */
+@media (max-width: 639px) {
+  .overflow-y-auto {
+    -ms-overflow-style: -1;
+    scrollbar-width: none;
+  }
+  .overflow-y-auto::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Rating star buttons - larger tap area */
+.rating-star {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@layer components {
+  .touch-button {
+    @apply flex items-center justify-center rounded-md font-medium focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+}

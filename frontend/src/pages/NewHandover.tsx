@@ -1,0 +1,295 @@
+import { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { templatesApi, handoversApi } from '../services/api';
+import { FormTemplateSchema } from '../types/form';
+import DynamicForm from '../components/DynamicForm';
+import VoiceRecorder from '../components/VoiceRecorder';
+import { SHIFT_TYPES, FACILITY_TYPE_LABELS } from '../utils/constants';
+import { useAuth } from '../services/firebase';
+
+export default function NewHandover() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const templateParam = searchParams.get('template');
+  const facilityTypeParam = searchParams.get('facilityType');
+
+  const [template, setTemplate] = useState<FormTemplateSchema | null>(null);
+  const [values, setValues] = useState<Record<string, unknown>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [interactionWarnings, setInteractionWarnings] = useState<Array<{drugA: string; drugB: string; severity: string; effect: string; recommendation: string}>>([]);
+  const [checkingInteractions, setCheckingInteractions] = useState(false);
+  const formRef = useRef<{ validate: () => boolean } | null>(null);
+
+   // Meta fields
+  const [patientName, setPatientName] = useState('');
+  const [patientId, setPatientId] = useState('');
+  const [shiftDate, setShiftDate] = useState(new Date().toISOString().split('T')[0]);
+  const [shiftType, setShiftType] = useState('day');
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true);
+      try {
+        let t: FormTemplateSchema | null = null;
+        if (templateParam) {
+          t = await templatesApi.get(templateParam);
+        } else if (facilityTypeParam) {
+          t = await templatesApi.getByFacilityType(facilityTypeParam);
+        } else {
+          t = await templatesApi.getByFacilityType('hospital');
+        }
+        setTemplate(t);
+        setSaveSuccess(null);
+        setError(null);
+      } catch (e: any) {
+        setError(e.message || 'Failed to load template');
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [templateParam, facilityTypeParam]);
+
+  function handleValuesChange(newValues: Record<string, unknown>) {
+    setValues(newValues);
+  }
+
+  function handleVoiceTranscription(values: Record<string, unknown>) {
+    setValues(prev => ({ ...prev, ...values }));
+  }
+
+  // Sync patient meta fields into the form's template fields so the user
+  // only enters patient name/MRN once
+  function handlePatientNameChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const val = e.target.value;
+    setPatientName(val);
+    setValues(prev => ({ ...prev, name: val }));
+  }
+
+  function handlePatientIdChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const val = e.target.value;
+    setPatientId(val);
+    setValues(prev => ({ ...prev, mrn: val }));
+  }
+
+  function validateForm(): boolean {
+    if (!patientName || !patientId) {
+      setError('Please fill in patient name and ID');
+      return false;
+    }
+    return true;
+  }
+
+  async function handleSave() {
+    if (!template) return;
+    const formValid = formRef.current?.validate();
+    if (!validateForm()) {
+      if (!formValid) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    setSaveSuccess(null);
+
+    try {
+      const result = await handoversApi.create({
+        templateId: template.id,
+        values,
+        patientId,
+        patientName,
+        nurseName: user?.name || 'Unknown Nurse',
+        nurseId: user?.uid || 'unknown',
+        shiftDate,
+        shiftType,
+        facilityName: FACILITY_TYPE_LABELS[facilityTypeParam || template.facilityType] || template.name,
+        facilityType: facilityTypeParam || template.facilityType,
+      });
+
+      setSaveSuccess(`Saved! Handover ID: ${result.id}`);
+      setTimeout(() => navigate(`/handover/${result.id}`), 1500);
+    } catch (e: any) {
+      setError(e.message || 'Failed to save handover');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleCheckInteractions() {
+    setCheckingInteractions(true);
+    setError(null);
+    setInteractionWarnings([]);
+
+    try {
+      const res = await fetch('/api/drug-interactions/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ drugs: Object.values(values).filter(v => typeof v === 'string' && v) }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        if (data.fallback === 'local') {
+          setError('Drugs.com is currently blocking automated requests. Showing local database results only.');
+        } else {
+          throw new Error(data.error || 'Failed to check interactions');
+        }
+        return;
+      }
+
+      const report = await res.json();
+      const warnings = report.interactions?.drug_drug?.map((i: any) => ({
+        drugA: i.drugs?.[0] || 'Unknown',
+        drugB: i.drugs?.[1] || 'Unknown',
+        severity: i.severity,
+        effect: i.summary,
+        recommendation: i.professionalDetail || 'Consult prescribing physician.',
+      })) || [];
+      setInteractionWarnings(warnings);
+    } catch (e: any) {
+      setError(e.message || 'Failed to check interactions');
+    } finally {
+      setCheckingInteractions(false);
+    }
+  }
+
+  if (loading || !template) {
+    return (
+      <div className="container mx-auto max-w-4xl py-8 px-4">
+        {loading && <p className="text-gray-600">Loading template…</p>}
+        {error && <p className="text-red-600">{error}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto max-w-4xl py-8 px-4">
+      <div className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+        <h1 className="text-2xl font-bold text-primary">{template.name}</h1>
+        <p className="mt-1 text-sm text-gray-600">{template.description}</p>
+
+        {/* Patient Meta */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Patient Name *</label>
+            <input
+              type="text"
+              value={patientName}
+              onChange={handlePatientNameChange}
+              className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
+              placeholder="e.g. Jane Doe"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Patient ID / MRN *</label>
+            <input
+              type="text"
+              value={patientId}
+              onChange={handlePatientIdChange}
+              className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
+              placeholder="e.g. MRN123456"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Shift Date</label>
+            <input
+              type="date"
+              value={shiftDate}
+              onChange={e => setShiftDate(e.target.value)}
+              className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Shift Type</label>
+            <select
+              value={shiftType}
+              onChange={e => setShiftType(e.target.value)}
+              className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
+            >
+              {SHIFT_TYPES.map(s => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-gray-500">
+          Patient name and MRN auto-fill the corresponding fields in the form below.
+        </p>
+      </div>
+
+      {/* Voice Recording */}
+      <div className="mb-6">
+        <VoiceRecorder template={template} onTranscriptionComplete={handleVoiceTranscription} />
+      </div>
+
+      {/* Dynamic Form */}
+      <div className="rounded-lg bg-white p-6 shadow-sm">
+        <DynamicForm
+          template={template}
+          initialValues={values}
+          onValuesChange={handleValuesChange}
+        />
+      </div>
+
+      {/* Save */}
+      <div className="mt-6 rounded-lg bg-white p-6 shadow-sm">
+        {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+        {saveSuccess && <p className="mb-3 text-sm text-green-600">{saveSuccess}</p>}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button
+            onClick={handleCheckInteractions}
+            disabled={checkingInteractions}
+            className="rounded-md bg-yellow-600 px-6 py-3 text-white hover:bg-yellow-700 disabled:opacity-50"
+          >
+            {checkingInteractions ? 'Checking…' : '💊 Check Interactions'}
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="w-full rounded-md bg-primary px-6 py-3 text-white hover:bg-primary-hover disabled:opacity-50 sm:w-auto"
+          >
+            {saving ? 'Saving…' : '💾 Save Handover'}
+          </button>
+        </div>
+      </div>
+
+      {interactionWarnings.length > 0 && (
+        <div className="mt-6 rounded-lg border border-yellow-200 bg-yellow-50 p-4 sm:p-6 shadow-sm">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-yellow-800">
+            <span>⚠️</span> Medication Interaction Warnings
+          </h2>
+          <div className="space-y-4">
+            {interactionWarnings.map((interaction, idx) => (
+              <div key={idx} className="rounded-md border border-yellow-200 bg-white p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    interaction.severity === 'major' ? 'bg-red-100 text-red-800' :
+                    interaction.severity === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
+                    'bg-blue-100 text-blue-800'
+                  }`}>
+                    {interaction.severity.toUpperCase()}
+                  </span>
+                  <span className="font-medium text-gray-800">
+                    {interaction.drugA} + {interaction.drugB}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-700 mb-2">{interaction.effect}</p>
+                <p className="text-sm text-gray-600 italic">{interaction.recommendation}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-yellow-700">
+            This information is for clinical awareness only. Always verify with a pharmacist or prescribing physician before making medication changes.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
