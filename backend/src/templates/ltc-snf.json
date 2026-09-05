@@ -14,8 +14,6 @@
       "title": "Resident Identification",
       "icon": "👤",
       "fields": [
-        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Robert Chen" },
-        { "id": "mrn", "label": "Resident ID / MRN", "type": "text", "required": true, "placeholder": "e.g. SNF00123" },
         { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
         { "id": "room", "label": "Room #", "type": "text", "placeholder": "e.g. A-14" },
         { "id": "primary-cond", "label": "Primary Conditions", "type": "textarea", "rows": 2, "placeholder": "Dementia, CHF, DM, COPD, Parkinson's, etc." },

@@ -2,9 +2,26 @@ import { FormTemplateSchema, Facility } from '../types/form';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
+let getToken: (() => Promise<string | null>) | null = null;
+
+/**
+ * The auth provider calls this at startup so the API client always
+ * retrieves a fresh Firebase ID token (with claims) for every request.
+ */
+export function setTokenProvider(fn: () => Promise<string | null>) {
+  getToken = fn;
+}
+
+async function getAuthToken(): Promise<string | null> {
+  if (getToken) {
+    return getToken();
+  }
+  return localStorage.getItem('firebase-token');
+}
+
 class ApiClient {
-  private getHeaders(): HeadersInit {
-    const token = localStorage.getItem('firebase-token');
+  private async getHeaders(): Promise<HeadersInit> {
+    const token = await getAuthToken();
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
@@ -16,7 +33,7 @@ class ApiClient {
 
   async get<T>(path: string): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, {
-      headers: this.getHeaders(),
+      headers: await this.getHeaders(),
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();
@@ -25,7 +42,7 @@ class ApiClient {
   async post<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, {
       method: 'POST',
-      headers: this.getHeaders(),
+      headers: await this.getHeaders(),
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
@@ -35,7 +52,7 @@ class ApiClient {
   async put<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, {
       method: 'PUT',
-      headers: this.getHeaders(),
+      headers: await this.getHeaders(),
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
@@ -45,7 +62,7 @@ class ApiClient {
   async del<T>(path: string): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, {
       method: 'DELETE',
-      headers: this.getHeaders(),
+      headers: await this.getHeaders(),
     });
     if (!res.ok) throw new Error(`API error: ${res.status}`);
     return res.json();

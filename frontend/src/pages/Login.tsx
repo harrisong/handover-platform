@@ -1,7 +1,8 @@
 import { useAuth } from '../services/firebase';
 
 export default function Login() {
-  const { login, user } = useAuth();
+  const { login, loginDev, user } = useAuth();
+  const isDev = !import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.DEV;
 
   if (user) {
     return (
@@ -25,6 +26,23 @@ export default function Login() {
         >
           Sign in with Google
         </button>
+
+        {isDev && (
+          <>
+            <div className="my-4 flex items-center gap-2 text-xs text-gray-400">
+              <div className="h-px flex-1 bg-gray-300" />
+              <span>or</span>
+              <div className="h-px flex-1 bg-gray-300" />
+            </div>
+            <button
+              onClick={loginDev}
+              className="w-full rounded-md border border-gray-300 py-2 px-4 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              Sign in as Dev Nurse
+            </button>
+          </>
+        )}
+
         <p className="mt-4 text-center text-xs text-gray-400">
           Powered by Firebase Authentication
         </p>

@@ -10,7 +10,7 @@ import { useAuth } from '../services/firebase';
 export default function NewHandover() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, getIdToken } = useAuth();
 
   const templateParam = searchParams.get('template');
   const facilityTypeParam = searchParams.get('facilityType');
@@ -59,22 +59,26 @@ export default function NewHandover() {
     setValues(newValues);
   }
 
-  function handleVoiceTranscription(values: Record<string, unknown>) {
-    setValues(prev => ({ ...prev, ...values }));
-  }
+  function handleVoiceTranscription(transcribedValues: Record<string, unknown>, _transcript: string) {
+    // If the transcription included patient name / MRN, populate the
+    // meta fields (which feed FHIR Composition.subject) and merge the
+    // remaining values into the form.
+    setValues(prev => {
+      const updated: Record<string, unknown> = { ...prev };
 
-  // Sync patient meta fields into the form's template fields so the user
-  // only enters patient name/MRN once
-  function handlePatientNameChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
-    setPatientName(val);
-    setValues(prev => ({ ...prev, name: val }));
-  }
+      const name = transcribedValues.name;
+      if (name && typeof name === 'string' && !patientName) {
+        updated.name = name;
+        setPatientName(name);
+      }
+      const mrn = transcribedValues.mrn;
+      if (mrn && typeof mrn === 'string' && !patientId) {
+        updated.mrn = mrn;
+        setPatientId(mrn);
+      }
 
-  function handlePatientIdChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value;
-    setPatientId(val);
-    setValues(prev => ({ ...prev, mrn: val }));
+      return { ...updated, ...transcribedValues };
+    });
   }
 
   function validateForm(): boolean {
@@ -128,9 +132,13 @@ export default function NewHandover() {
     setInteractionWarnings([]);
 
     try {
+      const token = await getIdToken();
       const res = await fetch('/api/drug-interactions/check', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ drugs: Object.values(values).filter(v => typeof v === 'string' && v) }),
       });
 
@@ -182,7 +190,7 @@ export default function NewHandover() {
             <input
               type="text"
               value={patientName}
-              onChange={handlePatientNameChange}
+              onChange={e => setPatientName(e.target.value)}
               className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
               placeholder="e.g. Jane Doe"
             />
@@ -192,7 +200,7 @@ export default function NewHandover() {
             <input
               type="text"
               value={patientId}
-              onChange={handlePatientIdChange}
+              onChange={e => setPatientId(e.target.value)}
               className="mt-1 w-full rounded-md border-gray-300 shadow-sm focus:border-primary focus:ring-primary text-sm"
               placeholder="e.g. MRN123456"
             />
@@ -218,11 +226,8 @@ export default function NewHandover() {
               ))}
             </select>
           </div>
-        </div>
-        <p className="mt-2 text-xs text-gray-500">
-          Patient name and MRN auto-fill the corresponding fields in the form below.
-        </p>
       </div>
+    </div>
 
       {/* Voice Recording */}
       <div className="mb-6">

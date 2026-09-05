@@ -14,8 +14,6 @@
       "title": "Patient Overview",
       "icon": "👤",
       "fields": [
-        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. John Smith" },
-        { "id": "mrn", "label": "Medical Record #", "type": "text", "required": true, "placeholder": "e.g. ICU123456" },
         { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
         { "id": "room-bed", "label": "ICU Room / Bed", "type": "text", "placeholder": "e.g. ICU 3" },
         { "id": "admit-date", "label": "Admit Date", "type": "date" },

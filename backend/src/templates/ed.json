@@ -14,8 +14,6 @@
       "title": "Patient Identification & Chief Complaint",
       "icon": "👤",
       "fields": [
-        { "id": "name", "label": "Full Name", "type": "text", "required": true, "placeholder": "e.g. Maria Garcia" },
-        { "id": "mrn", "label": "Medical Record #", "type": "text", "placeholder": "e.g. ED987654" },
         { "id": "dob", "label": "Date of Birth", "type": "date", "required": true },
         { "id": "age", "label": "Age", "type": "text", "placeholder": "e.g. 65M" },
         { "id": "chief-complaint", "label": "Chief Complaint", "type": "textarea", "rows": 2, "required": true, "placeholder": "Patient's presenting complaint in their own words, with onset time" },
